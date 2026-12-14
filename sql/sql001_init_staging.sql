@@ -20,3 +20,35 @@ COMMENT ON COLUMN coingecko_markets_raw.payload      IS 'Objet JSON tel que renv
 COMMENT ON COLUMN coingecko_markets_raw.payload_hash IS 'SHA-256 du payload, pour détecter les doublons';
 
 SELECT table_name FROM user_tables;
+
+
+SELECT run_id, count(*) AS lignes, min(ingested_at) AS debut
+FROM coingecko_markets_raw
+GROUP BY run_id
+ORDER BY debut;
+
+SELECT constraint_name, constraint_type
+FROM user_constraints
+WHERE table_name = 'COINGECKO_MARKETS_RAW';
+
+SELECT run_id,
+       payload_hash,
+       json_value(payload, '$.last_updated')  AS last_updated,
+       json_value(payload, '$.current_price') AS prix
+FROM coingecko_markets_raw
+WHERE external_id = 'bitcoin'
+ORDER BY ingested_at;
+
+SELECT run_id, count(*) AS lignes, min(ingested_at) AS debut
+FROM coingecko_markets_raw
+GROUP BY run_id
+ORDER BY debut;
+
+SELECT external_id,
+       json_value(payload, '$.current_price') AS valeur,
+       ingested_at
+FROM coingecko_markets_raw
+WHERE run_id = '20261214T185236-f52846e3'
+FETCH FIRST 10 ROWS ONLY;
+
+SELECT count(*) FROM coingecko_markets_raw;
