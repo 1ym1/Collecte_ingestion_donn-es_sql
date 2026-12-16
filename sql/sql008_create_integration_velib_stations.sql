@@ -1,4 +1,4 @@
--- À exécuter depuis la connexion oracle-free-integration (F5).
+-- À exécuter depuis la connexion integration.
 -- Une ligne = l'état le plus récent d'une station. Clé métier : station_id.
 
 CREATE TABLE velib_stations (
