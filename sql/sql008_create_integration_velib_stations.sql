@@ -28,3 +28,29 @@ COMMENT ON COLUMN velib_stations.updated_at          IS 'Dernière modification 
 SELECT count(*) FROM velib_stations;
 SELECT station_id, count(*) FROM velib_stations GROUP BY station_id HAVING count(*) > 1;
 SELECT * FROM velib_stations FETCH FIRST 5 ROWS ONLY;
+
+
+SELECT count(*) AS total_stations,
+       count(CASE WHEN is_installed = 1 AND is_renting = 1 AND is_returning = 1
+                  THEN 1 END) AS operationnelles,
+       count(CASE WHEN is_installed = 1 AND is_renting = 1 AND is_returning = 1
+                   AND num_bikes_available + num_docks_available = 0
+                  THEN 1 END) AS operationnelles_sans_capacite
+FROM velib_stations;
+
+SELECT tranche, count(*) AS stations
+FROM (
+    SELECT CASE
+             WHEN num_bikes_available = 0 THEN '1_vide'
+             WHEN num_docks_available = 0 THEN '6_plein'
+             WHEN num_bikes_available <= 0.25 * (num_bikes_available + num_docks_available) THEN '2_faible'
+             WHEN num_bikes_available <= 0.50 * (num_bikes_available + num_docks_available) THEN '3_moyen_bas'
+             WHEN num_bikes_available <= 0.75 * (num_bikes_available + num_docks_available) THEN '4_moyen_haut'
+             ELSE '5_eleve'
+           END AS tranche
+    FROM velib_stations
+    WHERE is_installed = 1 AND is_renting = 1 AND is_returning = 1
+      AND num_bikes_available + num_docks_available > 0
+)
+GROUP BY tranche
+ORDER BY tranche;
